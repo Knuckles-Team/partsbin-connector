@@ -1,0 +1,48 @@
+@prefix : <https://knuckles-team.github.io/ontology/connector/partsbin#> .
+@prefix core: <https://knuckles-team.github.io/ontology/core#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Partsbin classes. Every class extends the parents the declared catalog of the
+# pinned medulla release holds, through rdfs:subClassOf. The pack never imports
+# the parent ontology. The join properties carry the fleet joins the spec states.
+
+:DigiKeyPart a owl:Class ;
+    rdfs:subClassOf core:SupplyChainItem, core:Concept ;
+    rdfs:label "Digi Key Part" ;
+    rdfs:comment "A digi key part record the connector serves." .
+
+:MouserPart a owl:Class ;
+    rdfs:subClassOf core:SupplyChainItem, core:Concept ;
+    rdfs:label "Mouser Part" ;
+    rdfs:comment "A mouser part record the connector serves." .
+
+:bomLinePart a owl:ObjectProperty ;
+    rdfs:label "bom line part" ;
+    rdfs:comment "Links a digi key part to the supplychainitem it joins on." ;
+    rdfs:domain :DigiKeyPart ;
+    rdfs:range core:SupplyChainItem .
+
+:cataloguePart a owl:ObjectProperty ;
+    rdfs:label "catalogue part" ;
+    rdfs:comment "Links a mouser part to the supplychainitem it joins on." ;
+    rdfs:domain :MouserPart ;
+    rdfs:range core:SupplyChainItem .
+
+:partIdentity a owl:ObjectProperty ;
+    rdfs:label "part identity" ;
+    rdfs:comment "Links a digi key part to the identitygroup it joins on." ;
+    rdfs:domain :DigiKeyPart ;
+    rdfs:range core:IdentityGroup .
+
+:mouserPartIdentity a owl:ObjectProperty ;
+    rdfs:label "mouser part identity" ;
+    rdfs:comment "Links a mouser part to the identitygroup it joins on." ;
+    rdfs:domain :MouserPart ;
+    rdfs:range core:IdentityGroup .
+
+:boardPart a owl:ObjectProperty ;
+    rdfs:label "board part" ;
+    rdfs:comment "Links a mouser part to the supplychainitem it joins on." ;
+    rdfs:domain :MouserPart ;
+    rdfs:range core:SupplyChainItem .
