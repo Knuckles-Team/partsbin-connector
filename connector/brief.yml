@@ -1,0 +1,88 @@
+name: partsbin
+summary: 'Electronic component catalogues: Digi-Key Product Information and Mouser search — pricing, stock,
+  lifecycle and datasheet links. Both upstreams need a free developer key; the connector serves typed
+  refusals when a key is absent. The vendor docs pages were bot-blocked at verification time, so the operation
+  shapes are marked unverified and the orchestrator must confirm them before generation. Read-only.'
+description: Reads electronic component pricing, stock, lifecycle and datasheet data from the Digi-Key
+  and Mouser catalogues.
+kind: rest
+upstreams:
+- prefix: digikey
+  auth: bearer
+  token_env: PARTSBIN_DIGIKEY_TOKEN
+  base_url_env: PARTSBIN_DIGIKEY_BASE_URL
+  record:
+    class: DigiKeyPart
+    parent: SupplyChainItem
+  operations:
+  - name: product_search
+    method: POST
+    path: /products/v4/search
+    summary: 'Product Information V4 search by keyword, manufacturer or category. UNVERIFIED request body:
+      the route answers with a typed 400 (route exists) but the vendor docs page was bot-blocked; confirm
+      the body shape before generation.'
+    body:
+    - Keywords?:string
+    - MaximumResults?:integer
+- prefix: mouser
+  auth: bearer
+  token_env: PARTSBIN_MOUSER_TOKEN
+  base_url_env: PARTSBIN_MOUSER_BASE_URL
+  record:
+    class: MouserPart
+    parent: SupplyChainItem
+  operations:
+  - name: keyword_search
+    method: POST
+    path: /api/v1/search/keyword
+    summary: 'Mouser Search API keyword search. UNVERIFIED request body: the route answers with a typed
+      200 field-validation error (route exists) but the vendor docs page was access-denied; confirm the
+      body shape before generation.'
+    body:
+    - SearchByWord:object
+joins:
+- question: Do the BOM lines of the tracewright schematic exist in partsbin with stock and lifecycle,
+    and do they match the firmwright board targets?
+  connectors:
+  - tracewright-connector
+  - firmwright-connector
+  keys: BOM part numbers to Digi-Key and Mouser part numbers
+  owl: DigiKeyPart bomLinePart core:Device; MouserPart cataloguePart core:Device
+  properties:
+  - name: bomLinePart
+    domain: DigiKeyPart
+    range: SupplyChainItem
+  - name: cataloguePart
+    domain: MouserPart
+    range: SupplyChainItem
+  shacl: every catalogue part carries lifecycle and stock state; every BOM line resolves
+  uql: SELECT ?p ?s WHERE { ?p a pb:DigiKeyPart ; pb:bomLinePart ?d }
+- question: Which part identities does partsbin share with concordance and the tracewright designs that
+    name them?
+  connectors:
+  - concordance-connector
+  - tracewright-connector
+  keys: manufacturer part numbers and Digi-Key/Mouser keys to concordance QIDs
+  owl: DigiKeyPart partIdentity core:IdentityGroup; MouserPart partIdentity core:IdentityGroup
+  properties:
+  - name: partIdentity
+    domain: DigiKeyPart
+    range: IdentityGroup
+  - name: mouserPartIdentity
+    domain: MouserPart
+    range: IdentityGroup
+  shacl: every part resolves to an identity group
+  uql: SELECT ?p ?id WHERE { ?p a pb:DigiKeyPart ; pb:partIdentity ?id }
+- question: Which firmware boards and part orders correspond to the components partsbin lists and concordance
+    identifies?
+  connectors:
+  - firmwright-connector
+  - concordance-connector
+  keys: board part references to catalogue parts and orders
+  owl: MouserPart boardPart core:Device
+  properties:
+  - name: boardPart
+    domain: MouserPart
+    range: SupplyChainItem
+  shacl: every board part reference resolves to a catalogue part
+  uql: SELECT ?p WHERE { ?p a pb:MouserPart ; pb:boardPart ?d }

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "partsbin-connector"
 version = "0.1.0"
-description = "MCP connector for Partsbin."
+description = "Reads electronic component pricing, stock, lifecycle and datasheet data from the Digi-Key and Mouser catalogues."
 readme = "README.md"
 requires-python = ">=3.12, <3.15"
 dependencies = ["scion-sdk[mcp]>=0.16.0,<0.17", "httpx>=0.29.0", "rdflib>=7.6.0"]
