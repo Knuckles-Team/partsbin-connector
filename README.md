@@ -1,7 +1,5 @@
 # partsbin-connector
 
-![PyPI - Version](https://img.shields.io/pypi/v/partsbin-connector)
-![PyPI - License](https://img.shields.io/pypi/l/partsbin-connector)
 ![GitHub last commit](https://img.shields.io/github/last-commit/Knuckles-Team/partsbin-connector)
 
 > MCP connector for Partsbin.
@@ -31,7 +29,7 @@ Declared in `partsbin_connector/connector_sources.py` and served as `connector:/
 ## Installation
 
 ```bash
-pip install partsbin-connector
+pip install "partsbin-connector @ git+https://github.com/Knuckles-Team/partsbin-connector"
 partsbin-connector --transport stdio
 ```
 
